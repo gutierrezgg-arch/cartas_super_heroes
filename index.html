@@ -155,16 +155,18 @@ async function maybeResolve(){
   try{
     const r=clone(room);
     const cA=BY[r.decks.A[0]], cB=BY[r.decks.B[0]];
-    const vA=cA.valores[r.pickA], vB=cB.valores[r.pickB];
-    const win=vA>vB?'A':vB>vA?'B':'empate';
-    const dA=r.decks.A.slice(1), dB=r.decks.B.slice(1);
-    if(win==='A') dA.push(r.decks.A[0]);   // el ganador se queda con su carta, al final del mazo
-    if(win==='B') dB.push(r.decks.B[0]);
-    const over=dA.length===0||dB.length===0;
+    // Cada jugador compara SU atributo elegido: su valor contra el valor del rival en ese mismo atributo.
+    const dA=cA.valores[r.pickA]-cB.valores[r.pickA];
+    const dB=cB.valores[r.pickB]-cA.valores[r.pickB];
+    const win=dA>dB?'A':dB>dA?'B':'empate';
+    const mazoA=r.decks.A.slice(1), mazoB=r.decks.B.slice(1);
+    if(win==='A') mazoA.push(r.decks.A[0]);   // el ganador se queda con su carta, al final del mazo
+    if(win==='B') mazoB.push(r.decks.B[0]);
+    const over=mazoA.length===0||mazoB.length===0;
     await rtdb.ref('rooms/'+code).update({
-      decks:{A:dA.length?dA:null,B:dB.length?dB:null},pickA:null,pickB:null,round:r.round+1,
+      decks:{A:mazoA.length?mazoA:null,B:mazoB.length?mazoB:null},pickA:null,pickB:null,round:r.round+1,
       status:over?'over':'playing',
-      last:{cA:cA.id,cB:cB.id,aA:r.pickA,aB:r.pickB,vA,vB,win,round:r.round}
+      last:{cA:cA.id,cB:cB.id,aA:r.pickA,aB:r.pickB,dA,dB,win,round:r.round}
     });
   }finally{resolving=false;}
 }
@@ -197,14 +199,17 @@ function renderPlay(){
   let canPick, estado;
   if(room.pickA&&room.pickB){ canPick=false; estado='Calculando el resultado…'; }
   else if(av){ canPick=!myPick; estado=myPick?'Esperando al rival…':'Elige tu atributo'; }
-  else if(ro==='A'){ canPick=!room.pickA; estado=room.pickA?'Esperando al jugador B…':'Elige tu atributo sin ver la carta del rival'; }
-  else { canPick=!!room.pickA&&!room.pickB; estado=room.pickA?'Elige tu atributo sin ver la carta del rival':'Esperando que elija el jugador A…'; }
+  else if(ro==='A'){ canPick=!room.pickA; estado=room.pickA?'Esperando a '+room.players.B.name+'…':'Elige tu atributo sin ver la carta del rival'; }
+  else { canPick=!!room.pickA&&!room.pickB; estado=room.pickA?'Elige tu atributo sin ver la carta del rival':'Esperando que elija '+room.players.A.name+'…'; }
 
   let ultimo='';
   if(room.last){
-    const L=room.last, nA=BY[L.cA].nombre, nB=BY[L.cB].nombre;
-    const txt=L.win==='empate'?'Empate: se descartan las dos cartas':('Gana la ronda el jugador '+L.win+' y se queda su carta');
-    ultimo=`<div class="box small"><b>Ronda ${L.round}</b><br>${esc(nA)}: ${esc(ATTRL[L.aA])} = ${L.vA}<br>${esc(nB)}: ${esc(ATTRL[L.aB])} = ${L.vB}<br>${txt}</div>`;
+    const L=room.last, cA=BY[L.cA], cB=BY[L.cB];
+    const nomA=room.players.A.name, nomB=room.players.B.name;
+    const ganador=L.win==='A'?nomA:nomB;
+    const txt=L.win==='empate'?'Empate: se descartan las dos cartas':('Gana la ronda '+esc(ganador)+' y se queda su carta');
+    const linea=(nom,c,attr,d,rival)=>`${esc(nom)}: ${esc(ATTRL[attr])} ${c.valores[attr]} contra ${rival.valores[attr]} → diferencia ${d>0?'+':''}${d}`;
+    ultimo=`<div class="box small"><b>Ronda ${L.round}</b><br>${linea(nomA,cA,L.aA,L.dA,cB)}<br>${linea(nomB,cB,L.aB,L.dB,cA)}<br>${txt}</div>`;
   }
   const rivImg=av?`<img class="card" src="arte/${rivC.id}.jpg" alt="${esc(rivC.nombre)}">`:`<div class="back">?</div>`;
   app.innerHTML=`<div class="small">Sala ${esc(code)} · ${av?'Avanzada':'Simple'} · Tus cartas: ${room.decks[ro].length} · Rival: ${room.decks[riv].length}</div>
@@ -219,8 +224,9 @@ function renderPlay(){
 
 function renderOver(){
   const a=room.decks?room.decks.A.length:0, b=room.decks?room.decks.B.length:0;
-  const res=a>b?'Gana el jugador A':b>a?'Gana el jugador B':'Empate';
-  app.innerHTML=`<h1>Fin de la partida</h1><div class="box"><b>${res}</b><br>Cartas: A ${a} · B ${b}</div>
+  const nomA=room.players.A.name, nomB=room.players.B.name;
+  const res=a>b?'Gana '+esc(nomA):b>a?'Gana '+esc(nomB):'Empate';
+  app.innerHTML=`<h1>Fin de la partida</h1><div class="box"><b>${res}</b><br>Cartas: ${esc(nomA)} ${a} · ${esc(nomB)} ${b}</div>
   <button id="salir">Volver al inicio</button>`;
 }
 
