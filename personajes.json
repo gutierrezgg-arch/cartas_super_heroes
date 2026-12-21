@@ -1,0 +1,821 @@
+[
+ {
+  "id": "hombre_elastico",
+  "nombre": "HOMBRE ELASTICO",
+  "img": "cartas/hombre_elastico.jpg",
+  "valores": {
+   "fuerza": 251,
+   "resistencia": 698,
+   "poderes": 507,
+   "inteligencia": 996,
+   "agilidad": 659,
+   "combate": 230
+  }
+ },
+ {
+  "id": "doctor_doom",
+  "nombre": "DR. DOOM",
+  "img": "cartas/doctor_doom.jpg",
+  "valores": {
+   "fuerza": 577,
+   "resistencia": 655,
+   "poderes": 822,
+   "inteligencia": 988,
+   "agilidad": 442,
+   "combate": 524
+  }
+ },
+ {
+  "id": "iron_man",
+  "nombre": "IRON MAN",
+  "img": "cartas/iron_man.jpg",
+  "valores": {
+   "fuerza": 487,
+   "resistencia": 370,
+   "poderes": 145,
+   "inteligencia": 974,
+   "agilidad": 475,
+   "combate": 413
+  }
+ },
+ {
+  "id": "ultron",
+  "nombre": "ULTRON",
+  "img": "cartas/ultron.jpg",
+  "valores": {
+   "fuerza": 841,
+   "resistencia": 879,
+   "poderes": 801,
+   "inteligencia": 961,
+   "agilidad": 132,
+   "combate": 630
+  }
+ },
+ {
+  "id": "profesor_xavier",
+  "nombre": "PROFESOR X",
+  "img": "cartas/profesor_xavier.jpg",
+  "valores": {
+   "fuerza": 115,
+   "resistencia": 121,
+   "poderes": 919,
+   "inteligencia": 960,
+   "agilidad": 102,
+   "combate": 186
+  }
+ },
+ {
+  "id": "modok",
+  "nombre": "MODOK",
+  "img": "cartas/modok.jpg",
+  "valores": {
+   "fuerza": 101,
+   "resistencia": 425,
+   "poderes": 769,
+   "inteligencia": 948,
+   "agilidad": 148,
+   "combate": 182
+  }
+ },
+ {
+  "id": "el_hombre_hormiga",
+  "nombre": "EL HOMBRE HORMIGA",
+  "img": "cartas/el_hombre_hormiga.jpg",
+  "valores": {
+   "fuerza": 783,
+   "resistencia": 495,
+   "poderes": 312,
+   "inteligencia": 935,
+   "agilidad": 927,
+   "combate": 326
+  }
+ },
+ {
+  "id": "bestia",
+  "nombre": "BESTIA",
+  "img": "cartas/bestia.jpg",
+  "valores": {
+   "fuerza": 631,
+   "resistencia": 540,
+   "poderes": 293,
+   "inteligencia": 922,
+   "agilidad": 938,
+   "combate": 390
+  }
+ },
+ {
+  "id": "loki2",
+  "nombre": "LOKI",
+  "img": "cartas/loki2.jpg",
+  "valores": {
+   "fuerza": 677,
+   "resistencia": 568,
+   "poderes": 867,
+   "inteligencia": 915,
+   "agilidad": 582,
+   "combate": 614
+  }
+ },
+ {
+  "id": "doctor_strange",
+  "nombre": "DOCTOR STRANGE",
+  "img": "cartas/doctor_strange.jpg",
+  "valores": {
+   "fuerza": 127,
+   "resistencia": 110,
+   "poderes": 972,
+   "inteligencia": 913,
+   "agilidad": 380,
+   "combate": 214
+  }
+ },
+ {
+  "id": "duende_verde",
+  "nombre": "DUENDE VERDE",
+  "img": "cartas/duende_verde.jpg",
+  "valores": {
+   "fuerza": 593,
+   "resistencia": 525,
+   "poderes": 440,
+   "inteligencia": 911,
+   "agilidad": 737,
+   "combate": 774
+  }
+ },
+ {
+  "id": "dr_octopus",
+  "nombre": "DOCTOR OCTOPUS",
+  "img": "cartas/dr_octopus.jpg",
+  "valores": {
+   "fuerza": 301,
+   "resistencia": 452,
+   "poderes": 222,
+   "inteligencia": 909,
+   "agilidad": 489,
+   "combate": 462
+  }
+ },
+ {
+  "id": "mujer_invisible",
+  "nombre": "MUJER INVISIBLE",
+  "img": "cartas/mujer_invisible.jpg",
+  "valores": {
+   "fuerza": 167,
+   "resistencia": 865,
+   "poderes": 852,
+   "inteligencia": 898,
+   "agilidad": 396,
+   "combate": 278
+  }
+ },
+ {
+  "id": "rocket_racoon",
+  "nombre": "ROCKET RACCOON",
+  "img": "cartas/rocket_racoon.jpg",
+  "valores": {
+   "fuerza": 152,
+   "resistencia": 320,
+   "poderes": 309,
+   "inteligencia": 888,
+   "agilidad": 458,
+   "combate": 816
+  }
+ },
+ {
+  "id": "vision",
+  "nombre": "VISION",
+  "img": "cartas/vision.jpg",
+  "valores": {
+   "fuerza": 632,
+   "resistencia": 472,
+   "poderes": 801,
+   "inteligencia": 886,
+   "agilidad": 921,
+   "combate": 243
+  }
+ },
+ {
+  "id": "misterio",
+  "nombre": "MISTERIO",
+  "img": "cartas/misterio.jpg",
+  "valores": {
+   "fuerza": 276,
+   "resistencia": 301,
+   "poderes": 902,
+   "inteligencia": 881,
+   "agilidad": 450,
+   "combate": 202
+  }
+ },
+ {
+  "id": "ciclope",
+  "nombre": "CICLOPE",
+  "img": "cartas/ciclope.jpg",
+  "valores": {
+   "fuerza": 331,
+   "resistencia": 285,
+   "poderes": 896,
+   "inteligencia": 875,
+   "agilidad": 520,
+   "combate": 470
+  }
+ },
+ {
+  "id": "magneto",
+  "nombre": "MAGNETO",
+  "img": "cartas/magneto.jpg",
+  "valores": {
+   "fuerza": 173,
+   "resistencia": 145,
+   "poderes": 954,
+   "inteligencia": 856,
+   "agilidad": 365,
+   "combate": 262
+  }
+ },
+ {
+  "id": "jean_grey",
+  "nombre": "JEAN GREY",
+  "img": "cartas/jean_grey.jpg",
+  "valores": {
+   "fuerza": 139,
+   "resistencia": 770,
+   "poderes": 992,
+   "inteligencia": 847,
+   "agilidad": 411,
+   "combate": 286
+  }
+ },
+ {
+  "id": "galactus",
+  "nombre": "GALACTUS",
+  "img": "cartas/galactus.jpg",
+  "valores": {
+   "fuerza": 917,
+   "resistencia": 855,
+   "poderes": 961,
+   "inteligencia": 842,
+   "agilidad": 105,
+   "combate": 134
+  }
+ },
+ {
+  "id": "thanos",
+  "nombre": "THANOS",
+  "img": "cartas/thanos.jpg",
+  "valores": {
+   "fuerza": 959,
+   "resistencia": 828,
+   "poderes": 482,
+   "inteligencia": 829,
+   "agilidad": 287,
+   "combate": 678
+  }
+ },
+ {
+  "id": "pantera_negra",
+  "nombre": "PANTERA NEGRA",
+  "img": "cartas/pantera_negra.jpg",
+  "valores": {
+   "fuerza": 509,
+   "resistencia": 625,
+   "poderes": 386,
+   "inteligencia": 815,
+   "agilidad": 923,
+   "combate": 934
+  }
+ },
+ {
+  "id": "hombre_arana",
+  "nombre": "HOMBRE ARAÑA",
+  "img": "cartas/hombre_arana.jpg",
+  "valores": {
+   "fuerza": 747,
+   "resistencia": 618,
+   "poderes": 479,
+   "inteligencia": 758,
+   "agilidad": 988,
+   "combate": 886
+  }
+ },
+ {
+  "id": "bruja_escarlata",
+  "nombre": "BRUJA ESCARLATA",
+  "img": "cartas/bruja_escarlata.jpg",
+  "valores": {
+   "fuerza": 210,
+   "resistencia": 248,
+   "poderes": 965,
+   "inteligencia": 732,
+   "agilidad": 410,
+   "combate": 244
+  }
+ },
+ {
+  "id": "cable",
+  "nombre": "CABLE",
+  "img": "cartas/cable.jpg",
+  "valores": {
+   "fuerza": 563,
+   "resistencia": 481,
+   "poderes": 623,
+   "inteligencia": 731,
+   "agilidad": 504,
+   "combate": 910
+  }
+ },
+ {
+  "id": "apocalipsis",
+  "nombre": "APOCALIPSIS",
+  "img": "cartas/apocalipsis.jpg",
+  "valores": {
+   "fuerza": 859,
+   "resistencia": 945,
+   "poderes": 895,
+   "inteligencia": 717,
+   "agilidad": 303,
+   "combate": 598
+  }
+ },
+ {
+  "id": "capitan_america",
+  "nombre": "CAPITAN AMERICA",
+  "img": "cartas/capitan_america.jpg",
+  "valores": {
+   "fuerza": 679,
+   "resistencia": 610,
+   "poderes": 391,
+   "inteligencia": 702,
+   "agilidad": 861,
+   "combate": 950
+  }
+ },
+ {
+  "id": "star_lord",
+  "nombre": "STAR LORD",
+  "img": "cartas/star_lord.jpg",
+  "valores": {
+   "fuerza": 352,
+   "resistencia": 562,
+   "poderes": 786,
+   "inteligencia": 689,
+   "agilidad": 712,
+   "combate": 918
+  }
+ },
+ {
+  "id": "viuda_negra",
+  "nombre": "VIUDA NEGRA",
+  "img": "cartas/viuda_negra.jpg",
+  "valores": {
+   "fuerza": 383,
+   "resistencia": 365,
+   "poderes": 121,
+   "inteligencia": 688,
+   "agilidad": 845,
+   "combate": 968
+  }
+ },
+ {
+  "id": "el_castigador",
+  "nombre": "EL CASTIGADOR",
+  "img": "cartas/el_castigador.jpg",
+  "valores": {
+   "fuerza": 449,
+   "resistencia": 410,
+   "poderes": 116,
+   "inteligencia": 674,
+   "agilidad": 613,
+   "combate": 945
+  }
+ },
+ {
+  "id": "daredevil",
+  "nombre": "DAREDEVIL",
+  "img": "cartas/daredevil.jpg",
+  "valores": {
+   "fuerza": 433,
+   "resistencia": 395,
+   "poderes": 162,
+   "inteligencia": 659,
+   "agilidad": 904,
+   "combate": 972
+  }
+ },
+ {
+  "id": "silver_surfer",
+  "nombre": "SILVER SURFER",
+  "img": "cartas/silver_surfer.jpg",
+  "valores": {
+   "fuerza": 867,
+   "resistencia": 842,
+   "poderes": 932,
+   "inteligencia": 631,
+   "agilidad": 936,
+   "combate": 150
+  }
+ },
+ {
+  "id": "capitana_marvel",
+  "nombre": "CAPITANA MARVEL",
+  "img": "cartas/capitana_marvel.jpg",
+  "valores": {
+   "fuerza": 969,
+   "resistencia": 712,
+   "poderes": 882,
+   "inteligencia": 616,
+   "agilidad": 690,
+   "combate": 502
+  }
+ },
+ {
+  "id": "namor",
+  "nombre": "NAMOR",
+  "img": "cartas/namor.jpg",
+  "valores": {
+   "fuerza": 901,
+   "resistencia": 685,
+   "poderes": 723,
+   "inteligencia": 602,
+   "agilidad": 823,
+   "combate": 582
+  }
+ },
+ {
+  "id": "spider_gwen",
+  "nombre": "SPIDER GWEN",
+  "img": "cartas/spider_gwen.jpg",
+  "valores": {
+   "fuerza": 617,
+   "resistencia": 582,
+   "poderes": 478,
+   "inteligencia": 588,
+   "agilidad": 985,
+   "combate": 902
+  }
+ },
+ {
+  "id": "thor",
+  "nombre": "THOR",
+  "img": "cartas/thor.jpg",
+  "valores": {
+   "fuerza": 927,
+   "resistencia": 801,
+   "poderes": 832,
+   "inteligencia": 568,
+   "agilidad": 566,
+   "combate": 694
+  }
+ },
+ {
+  "id": "wolverine",
+  "nombre": "WOLVERINE",
+  "img": "cartas/wolverine.jpg",
+  "valores": {
+   "fuerza": 541,
+   "resistencia": 998,
+   "poderes": 541,
+   "inteligencia": 545,
+   "agilidad": 814,
+   "combate": 822
+  }
+ },
+ {
+  "id": "ojo_de_halcon",
+  "nombre": "OJO DE HALCON",
+  "img": "cartas/ojo_de_halcon.jpg",
+  "valores": {
+   "fuerza": 401,
+   "resistencia": 350,
+   "poderes": 119,
+   "inteligencia": 531,
+   "agilidad": 752,
+   "combate": 989
+  }
+ },
+ {
+  "id": "tormenta",
+  "nombre": "TORMENTA",
+  "img": "cartas/tormenta.jpg",
+  "valores": {
+   "fuerza": 199,
+   "resistencia": 220,
+   "poderes": 941,
+   "inteligencia": 503,
+   "agilidad": 427,
+   "combate": 486
+  }
+ },
+ {
+  "id": "gamora",
+  "nombre": "GAMORA",
+  "img": "cartas/gamora.jpg",
+  "valores": {
+   "fuerza": 416,
+   "resistencia": 438,
+   "poderes": 256,
+   "inteligencia": 491,
+   "agilidad": 828,
+   "combate": 938
+  }
+ },
+ {
+  "id": "nocturno",
+  "nombre": "NOCTURNO",
+  "img": "cartas/nocturno.jpg",
+  "valores": {
+   "fuerza": 317,
+   "resistencia": 265,
+   "poderes": 719,
+   "inteligencia": 488,
+   "agilidad": 969,
+   "combate": 758
+  }
+ },
+ {
+  "id": "gambito",
+  "nombre": "GAMBITO",
+  "img": "cartas/gambito.jpg",
+  "valores": {
+   "fuerza": 349,
+   "resistencia": 305,
+   "poderes": 803,
+   "inteligencia": 474,
+   "agilidad": 888,
+   "combate": 944
+  }
+ },
+ {
+  "id": "coloso",
+  "nombre": "COLOSO",
+  "img": "cartas/coloso.jpg",
+  "valores": {
+   "fuerza": 871,
+   "resistencia": 916,
+   "poderes": 642,
+   "inteligencia": 460,
+   "agilidad": 272,
+   "combate": 422
+  }
+ },
+ {
+  "id": "hombre_de_hielo",
+  "nombre": "HOMBRE DE HIELO",
+  "img": "cartas/hombre_de_hielo.jpg",
+  "valores": {
+   "fuerza": 293,
+   "resistencia": 972,
+   "poderes": 866,
+   "inteligencia": 445,
+   "agilidad": 706,
+   "combate": 310
+  }
+ },
+ {
+  "id": "rogue",
+  "nombre": "ROGUE",
+  "img": "cartas/rogue.jpg",
+  "valores": {
+   "fuerza": 759,
+   "resistencia": 510,
+   "poderes": 924,
+   "inteligencia": 431,
+   "agilidad": 535,
+   "combate": 406
+  }
+ },
+ {
+  "id": "elektra",
+  "nombre": "ELEKTRA",
+  "img": "cartas/elektra.jpg",
+  "valores": {
+   "fuerza": 228,
+   "resistencia": 192,
+   "poderes": 122,
+   "inteligencia": 423,
+   "agilidad": 810,
+   "combate": 947
+  }
+ },
+ {
+  "id": "nova",
+  "nombre": "NOVA",
+  "img": "cartas/nova.jpg",
+  "valores": {
+   "fuerza": 751,
+   "resistencia": 553,
+   "poderes": 879,
+   "inteligencia": 417,
+   "agilidad": 941,
+   "combate": 454
+  }
+ },
+ {
+  "id": "bullseye",
+  "nombre": "BULLSEYE",
+  "img": "cartas/bullseye.jpg",
+  "valores": {
+   "fuerza": 619,
+   "resistencia": 381,
+   "poderes": 153,
+   "inteligencia": 402,
+   "agilidad": 768,
+   "combate": 984
+  }
+ },
+ {
+  "id": "hulk_rojo",
+  "nombre": "HULK ROJO",
+  "img": "cartas/hulk_rojo.jpg",
+  "valores": {
+   "fuerza": 987,
+   "resistencia": 905,
+   "poderes": 621,
+   "inteligencia": 374,
+   "agilidad": 225,
+   "combate": 550
+  }
+ },
+ {
+  "id": "hombre_de_piedra",
+  "nombre": "HOMBRE DE PIEDRA",
+  "img": "cartas/hombre_de_piedra.jpg",
+  "valores": {
+   "fuerza": 949,
+   "resistencia": 846,
+   "poderes": 351,
+   "inteligencia": 359,
+   "agilidad": 179,
+   "combate": 518
+  }
+ },
+ {
+  "id": "hombre_de_fuego",
+  "nombre": "HOMBRE DE FUEGO",
+  "img": "cartas/hombre_de_fuego.jpg",
+  "valores": {
+   "fuerza": 277,
+   "resistencia": 245,
+   "poderes": 916,
+   "inteligencia": 345,
+   "agilidad": 874,
+   "combate": 246
+  }
+ },
+ {
+  "id": "elektro",
+  "nombre": "ELECTRO",
+  "img": "cartas/elektro.jpg",
+  "valores": {
+   "fuerza": 233,
+   "resistencia": 466,
+   "poderes": 909,
+   "inteligencia": 331,
+   "agilidad": 334,
+   "combate": 342
+  }
+ },
+ {
+  "id": "hombre_de_arena",
+  "nombre": "HOMBRE DE ARENA",
+  "img": "cartas/hombre_de_arena.jpg",
+  "valores": {
+   "fuerza": 801,
+   "resistencia": 968,
+   "poderes": 712,
+   "inteligencia": 316,
+   "agilidad": 318,
+   "combate": 358
+  }
+ },
+ {
+  "id": "abominacion",
+  "nombre": "ABOMINACION",
+  "img": "cartas/abominacion.jpg",
+  "valores": {
+   "fuerza": 971,
+   "resistencia": 909,
+   "poderes": 537,
+   "inteligencia": 302,
+   "agilidad": 241,
+   "combate": 534
+  }
+ },
+ {
+  "id": "venom",
+  "nombre": "VENOM",
+  "img": "cartas/venom.jpg",
+  "valores": {
+   "fuerza": 782,
+   "resistencia": 755,
+   "poderes": 715,
+   "inteligencia": 288,
+   "agilidad": 930,
+   "combate": 742
+  }
+ },
+ {
+  "id": "deadpool",
+  "nombre": "DEADPOOL",
+  "img": "cartas/deadpool.jpg",
+  "valores": {
+   "fuerza": 420,
+   "resistencia": 985,
+   "poderes": 367,
+   "inteligencia": 274,
+   "agilidad": 777,
+   "combate": 941
+  }
+ },
+ {
+  "id": "diente_de_sable",
+  "nombre": "DIENTE DE SABLE",
+  "img": "cartas/diente_de_sable.jpg",
+  "valores": {
+   "fuerza": 523,
+   "resistencia": 921,
+   "poderes": 496,
+   "inteligencia": 273,
+   "agilidad": 799,
+   "combate": 806
+  }
+ },
+ {
+  "id": "ghost_rider",
+  "nombre": "GHOST RIDER",
+  "img": "cartas/ghost_rider.jpg",
+  "valores": {
+   "fuerza": 659,
+   "resistencia": 935,
+   "poderes": 742,
+   "inteligencia": 259,
+   "agilidad": 551,
+   "combate": 566
+  }
+ },
+ {
+  "id": "rhino",
+  "nombre": "RHINO",
+  "img": "cartas/rhino.jpg",
+  "valores": {
+   "fuerza": 889,
+   "resistencia": 782,
+   "poderes": 316,
+   "inteligencia": 235,
+   "agilidad": 194,
+   "combate": 374
+  }
+ },
+ {
+  "id": "drax",
+  "nombre": "DRAX",
+  "img": "cartas/drax.jpg",
+  "valores": {
+   "fuerza": 906,
+   "resistencia": 751,
+   "poderes": 315,
+   "inteligencia": 225,
+   "agilidad": 618,
+   "combate": 847
+  }
+ },
+ {
+  "id": "juggernaut",
+  "nombre": "JUGGERNAUT",
+  "img": "cartas/juggernaut.jpg",
+  "valores": {
+   "fuerza": 843,
+   "resistencia": 952,
+   "poderes": 382,
+   "inteligencia": 190,
+   "agilidad": 163,
+   "combate": 438
+  }
+ },
+ {
+  "id": "hulk",
+  "nombre": "HULK",
+  "img": "cartas/hulk.jpg",
+  "valores": {
+   "fuerza": 996,
+   "resistencia": 911,
+   "poderes": 562,
+   "inteligencia": 153,
+   "agilidad": 210,
+   "combate": 198
+  }
+ },
+ {
+  "id": "groot",
+  "nombre": "GROOT",
+  "img": "cartas/groot.jpg",
+  "valores": {
+   "fuerza": 822,
+   "resistencia": 924,
+   "poderes": 617,
+   "inteligencia": 101,
+   "agilidad": 256,
+   "combate": 166
+  }
+ }
+]

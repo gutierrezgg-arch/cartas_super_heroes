@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartas de héroes</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0e54f4;color:#fff;min-height:100vh}
+main{max-width:420px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0}
+button{font:inherit;border:0;border-radius:10px;padding:12px 10px;background:#fff;color:#0e54f4;font-weight:700;width:100%;margin:6px 0;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+input{font:inherit;padding:10px;border-radius:8px;border:0;width:100%;box-sizing:border-box;margin:6px 0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.card{width:100%;border-radius:12px;display:block;background:#000}
+.box{background:rgba(255,255,255,.14);border-radius:12px;padding:10px;margin:8px 0}
+.small{font-size:13px;opacity:.9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.back{width:100%;aspect-ratio:480/697;border-radius:12px;background:repeating-linear-gradient(45deg,#1a3f9e 0 10px,#2b5be0 10px 20px);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:700;box-sizing:border-box}
+</style>
+</head>
+<body>
+<main>
+<div id="app">Cargando…</div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBCaPM9iC5XLn5BZ0eNyeDITLXPzduT81Q",
+  authDomain: "cartas-super-heroes.firebaseapp.com",
+  databaseURL: "https://cartas-super-heroes-default-rtdb.firebaseio.com",
+  projectId: "cartas-super-heroes",
+  storageBucket: "cartas-super-heroes.firebasestorage.app",
+  messagingSenderId: "898619202418",
+  appId: "1:898619202418:web:ecacc40e9b35c783f9dbeb"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const rtdb = firebase.database();
+
+const ATTR=[['fuerza','Fuerza'],['resistencia','Resistencia'],['poderes','Poderes'],['inteligencia','Inteligencia'],['agilidad','Agilidad'],['combate','Tec. combate']];
+const ATTRL=Object.fromEntries(ATTR);
+const app=document.getElementById('app');
+const BY={}; let CARDS=[]; let user=null, room=null, code=null, roomRef=null, resolving=false;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+// RTDB guarda arrays como objetos con claves numéricas: los devolvemos a array ordenado
+const toArr=v=>!v?[]:(Array.isArray(v)?v:Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]));
+const me=()=>user?user.uid:null;
+const role=()=>{
+  if(!room||!room.players||!user) return null;
+  if(room.players.A&&room.players.A.id===user.uid) return 'A';
+  if(room.players.B&&room.players.B.id===user.uid) return 'B';
+  return null;
+};
+const run=f=>f().catch(err=>alert('Error: '+((err&&err.message)||err)));
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function randCode(){const L='ABCDEFGHJKMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=L[Math.floor(Math.random()*L.length)];return s;}
+
+// ---------- Login ----------
+function loginScreen(){
+  app.innerHTML=`<h1>Cartas de héroes</h1>
+  <div class="box">Para jugar, entra con tu cuenta de Google.</div>
+  <button id="login">Entrar con Google</button>`;
+}
+app.addEventListener('click',e=>{
+  const t=e.target.closest('button');
+  if(!t||t.disabled) return;
+  if(t.id==='login') return run(()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()));
+  if(t.id==='logout') return run(()=>auth.signOut());
+  if(t.dataset.crear) return run(()=>crear(t.dataset.crear));
+  if(t.id==='unirse') return run(unirse);
+  if(t.id==='start') return run(start);
+  if(t.id==='salir') return run(salir);
+  if(t.dataset.a) return run(()=>pick(t.dataset.a));
+});
+
+auth.onAuthStateChanged(u=>{
+  user=u;
+  if(!u){ loginScreen(); return; }
+  if(!room) home();
+});
+
+// ---------- Inicio: crear o unirse ----------
+function home(){
+  app.innerHTML=`<h1>Cartas de héroes</h1>
+  <div class="small">Entraste como ${esc(user.displayName||user.email||'jugador')}</div>
+  <div class="box"><div class="small">Crear partida:</div>
+  <div class="row"><button data-crear="avanzada">Avanzada</button><button data-crear="simple">Simple</button></div></div>
+  <div class="box"><div class="small">Unirse con el código de tu rival:</div>
+  <input id="cod" placeholder="Código de 4 letras" maxlength="4"><button id="unirse">Unirse</button></div>
+  <div class="box small"><b>Avanzada:</b> ves la carta del rival (solo imagen y nombre) y eliges sabiendo qué personaje tiene.<br><b>Simple:</b> cada uno elige un atributo sin ver la carta del otro.</div>
+  <button id="logout" style="background:transparent;color:#fff;border:1px solid #fff">Salir de la cuenta</button>`;
+}
+
+async function crear(mode){
+  code=randCode();
+  const nombre=user.displayName||user.email||'Jugador A';
+  await rtdb.ref('rooms/'+code).set({mode,status:'waiting',players:{A:{id:user.uid,name:nombre}},round:0});
+  watch();
+}
+
+async function unirse(){
+  const c=(document.getElementById('cod').value||'').trim().toUpperCase();
+  if(!c) return alert('Escribe el código de la sala');
+  const snap=await rtdb.ref('rooms/'+c).once('value');
+  if(!snap.exists()) return alert('No existe una partida con ese código');
+  const r=clone(snap.val());
+  if(r.players.B&&r.players.B.id!==user.uid) return alert('La partida ya tiene dos jugadores');
+  code=c;
+  if(!r.players.B) await rtdb.ref('rooms/'+c+'/players/B').set({id:user.uid,name:user.displayName||user.email||'Jugador B'});
+  watch();
+}
+
+async function salir(){
+  if(roomRef) roomRef.off();
+  room=null; code=null; roomRef=null;
+  home();
+}
+
+function watch(){
+  if(roomRef) roomRef.off();
+  roomRef=rtdb.ref('rooms/'+code);
+  roomRef.on('value',snap=>{
+    if(!snap.exists()) return;
+    const v=clone(snap.val());
+    v.decks=v.decks?{A:toArr(v.decks.A),B:toArr(v.decks.B)}:null;
+    room=v;
+    render();
+    maybeResolve();
+  });
+}
+
+async function start(){
+  const ids=shuffle(CARDS.map(c=>c.id));
+  const h=Math.ceil(ids.length/2);
+  await rtdb.ref('rooms/'+code).update({status:'playing',decks:{A:ids.slice(0,h),B:ids.slice(h)},round:1,pickA:null,pickB:null,last:null});
+}
+
+async function pick(attr){
+  const ro=role(); if(!ro) return;
+  await rtdb.ref('rooms/'+code).update({['pick'+ro]:attr});
+}
+
+// Resuelve la ronda cuando están las dos elecciones. Cualquiera de los dos celulares puede hacerlo.
+async function maybeResolve(){
+  if(resolving||!room||room.status!=='playing'||!room.decks) return;
+  if(!(room.pickA&&room.pickB)) return;
+  resolving=true;
+  try{
+    const r=clone(room);
+    const cA=BY[r.decks.A[0]], cB=BY[r.decks.B[0]];
+    const vA=cA.valores[r.pickA], vB=cB.valores[r.pickB];
+    const win=vA>vB?'A':vB>vA?'B':'empate';
+    const dA=r.decks.A.slice(1), dB=r.decks.B.slice(1);
+    if(win==='A') dA.push(r.decks.A[0]);   // el ganador se queda con su carta, al final del mazo
+    if(win==='B') dB.push(r.decks.B[0]);
+    const over=dA.length===0||dB.length===0;
+    await rtdb.ref('rooms/'+code).update({
+      decks:{A:dA.length?dA:null,B:dB.length?dB:null},pickA:null,pickB:null,round:r.round+1,
+      status:over?'over':'playing',
+      last:{cA:cA.id,cB:cB.id,aA:r.pickA,aB:r.pickB,vA,vB,win,round:r.round}
+    });
+  }finally{resolving=false;}
+}
+
+// ---------- Pantallas ----------
+function render(){
+  if(!room) return;
+  if(room.status==='waiting') return renderWait();
+  if(room.status==='over') return renderOver();
+  return renderPlay();
+}
+
+function renderWait(){
+  const ro=role();
+  const modo=room.mode==='avanzada'?'Avanzada':'Simple';
+  app.innerHTML=`<h1>Sala ${esc(code)}</h1>
+  <div class="box">Modo: <b>${modo}</b><br>Jugador A: ${esc(room.players.A.name)}<br>Jugador B: ${room.players.B?esc(room.players.B.name):'esperando…'}</div>
+  ${ro==='A'&&room.players.B?'<button id="start">Empezar partida</button>':''}
+  ${ro==='A'&&!room.players.B?'<div class="small">Pasa el código <b>'+esc(code)+'</b> a tu rival para que se una.</div>':''}
+  ${ro==='B'?'<div class="small">Esperando que empiece el jugador A…</div>':''}
+  <button id="salir" style="background:transparent;color:#fff;border:1px solid #fff">Salir de la sala</button>`;
+}
+
+function renderPlay(){
+  const ro=role(); if(!ro||!room.decks) return;
+  const riv=ro==='A'?'B':'A';
+  const myC=BY[room.decks[ro][0]], rivC=BY[room.decks[riv][0]];
+  const av=room.mode==='avanzada';
+  const myPick=room['pick'+ro];
+  let canPick, estado;
+  if(room.pickA&&room.pickB){ canPick=false; estado='Calculando el resultado…'; }
+  else if(av){ canPick=!myPick; estado=myPick?'Esperando al rival…':'Elige tu atributo'; }
+  else if(ro==='A'){ canPick=!room.pickA; estado=room.pickA?'Esperando al jugador B…':'Elige tu atributo sin ver la carta del rival'; }
+  else { canPick=!!room.pickA&&!room.pickB; estado=room.pickA?'Elige tu atributo sin ver la carta del rival':'Esperando que elija el jugador A…'; }
+
+  let ultimo='';
+  if(room.last){
+    const L=room.last, nA=BY[L.cA].nombre, nB=BY[L.cB].nombre;
+    const txt=L.win==='empate'?'Empate: se descartan las dos cartas':('Gana la ronda el jugador '+L.win+' y se queda su carta');
+    ultimo=`<div class="box small"><b>Ronda ${L.round}</b><br>${esc(nA)}: ${esc(ATTRL[L.aA])} = ${L.vA}<br>${esc(nB)}: ${esc(ATTRL[L.aB])} = ${L.vB}<br>${txt}</div>`;
+  }
+  const rivImg=av?`<img class="card" src="arte/${rivC.id}.jpg" alt="${esc(rivC.nombre)}">`:`<div class="back">?</div>`;
+  app.innerHTML=`<div class="small">Sala ${esc(code)} · ${av?'Avanzada':'Simple'} · Tus cartas: ${room.decks[ro].length} · Rival: ${room.decks[riv].length}</div>
+  ${ultimo}
+  <div class="grid">
+    <div><div class="small">Tu carta</div><img class="card" src="cartas/${myC.id}.jpg" alt="${esc(myC.nombre)}"></div>
+    <div><div class="small">Carta del rival</div>${rivImg}</div>
+  </div>
+  <div class="box small">${esc(estado)}</div>
+  <div class="grid">${ATTR.map(([k,l])=>`<button data-a="${k}" ${canPick?'':'disabled'}>${l}: ${myC.valores[k]}</button>`).join('')}</div>`;
+}
+
+function renderOver(){
+  const a=room.decks?room.decks.A.length:0, b=room.decks?room.decks.B.length:0;
+  const res=a>b?'Gana el jugador A':b>a?'Gana el jugador B':'Empate';
+  app.innerHTML=`<h1>Fin de la partida</h1><div class="box"><b>${res}</b><br>Cartas: A ${a} · B ${b}</div>
+  <button id="salir">Volver al inicio</button>`;
+}
+
+// ---------- Arranque ----------
+async function init(){
+  CARDS=await (await fetch('personajes.json')).json();
+  CARDS.forEach(c=>BY[c.id]=c);
+  loginScreen();
+}
+init();
+</script>
+</body>
+</html>
