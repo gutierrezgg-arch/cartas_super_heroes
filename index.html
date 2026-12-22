@@ -288,7 +288,13 @@ function renderWait(){
 function renderPlay(){
   const ro=role(); if(!ro||!room.decks) return;
   const riv=ro==='A'?'B':'A';
-  const myC=BY[room.decks[ro][0]], rivC=BY[room.decks[riv][0]];
+  let myC=BY[room.decks[ro][0]], rivC=BY[room.decks[riv][0]];
+  // Durante los 2 segundos del duelo se ven las cartas que se enfrentaron, no las siguientes
+  const enDuelo=revelando&&room.last&&room.mode!=='avanzada';
+  if(enDuelo){
+    myC=BY[ro==='A'?room.last.cA:room.last.cB];
+    rivC=BY[ro==='A'?room.last.cB:room.last.cA];
+  }
   const modo=room.mode;
   const av=modo==='avanzada';
   let canPick, estado;
@@ -307,12 +313,12 @@ function renderPlay(){
     else { canPick=!!room.pickA&&!room.pickB; estado=room.pickA?'Elige tu atributo sin ver la carta del rival':'Esperando que elija '+nombreDe('A')+'…'; }
   }
 
+  if(enDuelo) canPick=false;   // mientras se ve el duelo no se puede elegir
+
   // En la original el rival nunca se ve; en la avanzada solo su arte.
   let rivImg;
-  if(revelando&&room.last&&!av){
-    // Muestra la carta que el rival jugó en la última ronda
-    const rid=ro==='A'?room.last.cB:room.last.cA;
-    rivImg=`<img class="card" src="arte/${rid}.jpg" alt="">`;
+  if(enDuelo){
+    rivImg=`<img class="card" src="arte/${rivC.id}.jpg" alt="">`;
   }else{
     rivImg=av?`<img class="card" src="arte/${rivC.id}.jpg" alt="${esc(rivC.nombre)}">`:`<div class="back">?</div>`;
   }
