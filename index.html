@@ -312,7 +312,7 @@ function renderPlay(){
   if(revelando&&room.last&&!av){
     // Muestra la carta que el rival jugó en la última ronda
     const rid=ro==='A'?room.last.cB:room.last.cA;
-    rivImg=`<img class="card" src="cartas/${rid}.jpg" alt="">`;
+    rivImg=`<img class="card" src="arte/${rid}.jpg" alt="">`;
   }else{
     rivImg=av?`<img class="card" src="arte/${rivC.id}.jpg" alt="${esc(rivC.nombre)}">`:`<div class="back">?</div>`;
   }
@@ -420,7 +420,7 @@ function frasesEquipo(cartas){
 
 function bloqueEquipo(nombre, cartas){
   const frase=frasesEquipo(cartas);
-  const imgs=cartas.map(c=>`<img class="mini" src="cartas/${c.id}.jpg" alt="${esc(c.nombre)}">`).join('');
+  const imgs=cartas.map(c=>`<img class="mini" src="arte/${c.id}.jpg" alt="${esc(c.nombre)}">`).join('');
   return `<div class="box"><b>${esc(nombre)}</b><div class="small" style="margin:6px 0">${esc(frase)}</div>
   <div class="grid">${imgs}</div></div>`;
 }
@@ -470,7 +470,7 @@ function cargarConReintento(src,intentos){
 
 // Precarga todas las imágenes antes de mostrar el juego
 async function precargar(){
-  const srcs=[...CARDS.map(c=>`cartas/${c.id}.jpg`), ...CARDS.map(c=>`arte/${c.id}.jpg`)];
+  const srcs=CARDS.map(c=>`arte/${c.id}.jpg`);
   app.innerHTML=`<h1>Cargando imágenes…</h1><div class="box"><div id="prog">0 / ${srcs.length}</div></div>`;
   let hechas=0; const fallos=[];
   await Promise.all(srcs.map(async src=>{
