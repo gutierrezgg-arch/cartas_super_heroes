@@ -21,6 +21,16 @@ input{font:inherit;padding:10px;border-radius:8px;border:0;width:100%;box-sizing
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .back{width:100%;aspect-ratio:480/697;border-radius:12px;background:repeating-linear-gradient(45deg,#1a3f9e 0 10px,#2b5be0 10px 20px);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:700;box-sizing:border-box}
 .mini{width:100%;border-radius:8px;display:block}
+/* Atributos en el mismo orden que la carta: columna izquierda y después la derecha */
+.attrs{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:6px}
+.attrs button.attr{font-size:14px;padding:8px 8px;margin:0}
+/* Tu carta grande, la del rival como miniatura */
+.mi{width:100%;border-radius:12px;display:block;margin:6px 0}
+.top{display:flex;gap:10px;align-items:flex-start}
+.top .resumen{flex:1;min-width:0}
+.mini-rival{width:130px;flex:none;text-align:center}
+.mini-rival .card{width:100%;border-radius:8px}
+.mini-rival .back{font-size:36px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -67,6 +77,7 @@ function degrade(hex){
 
 const app=document.getElementById('app');
 const BY={}; let CARDS=[]; let user=null, room=null, code=null, roomRef=null, resolving=false;
+let vistaRonda=null, revelando=false, revelarTimer=null;
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -180,6 +191,17 @@ function watch(){
     const v=clone(snap.val());
     v.decks=v.decks?{A:toArr(v.decks.A),B:toArr(v.decks.B)}:null;
     room=v;
+    // Al resolverse una ronda en Simple u Original, se muestra la carta del rival 2 segundos
+    if(vistaRonda===null){
+      vistaRonda=room.last?room.last.round:0;
+    }else if(room.last&&room.last.round!==vistaRonda){
+      vistaRonda=room.last.round;
+      if(room.mode!=='avanzada'){
+        revelando=true;
+        clearTimeout(revelarTimer);
+        revelarTimer=setTimeout(()=>{revelando=false; render();},2000);
+      }
+    }
     render();
     maybeResolve();
   });
@@ -227,8 +249,9 @@ async function maybeResolve(){
       info={modo:r.mode,aA:r.pickA,aB:r.pickB,dA,dB};
     }
     const mazoA=r.decks.A.slice(1), mazoB=r.decks.B.slice(1);
-    if(win==='A') mazoA.push(r.decks.A[0]);   // el ganador se queda con su carta, al final del mazo
-    if(win==='B') mazoB.push(r.decks.B[0]);
+    // El ganador se queda con su carta, al final del mazo. En empate, cada uno se queda con la suya.
+    if(win==='A'||win==='empate') mazoA.push(r.decks.A[0]);
+    if(win==='B'||win==='empate') mazoB.push(r.decks.B[0]);
     const over=mazoA.length===0||mazoB.length===0;
     const upd={
       decks:{A:mazoA.length?mazoA:null,B:mazoB.length?mazoB:null},
@@ -283,14 +306,21 @@ function renderPlay(){
   }
 
   // En la original el rival nunca se ve; en la avanzada solo su arte.
-  const rivImg=av?`<img class="card" src="arte/${rivC.id}.jpg" alt="${esc(rivC.nombre)}">`:`<div class="back">?</div>`;
+  let rivImg;
+  if(revelando&&room.last&&!av){
+    // Muestra la carta que el rival jugó en la última ronda
+    const rid=ro==='A'?room.last.cB:room.last.cA;
+    rivImg=`<img class="card" src="cartas/${rid}.jpg" alt="">`;
+  }else{
+    rivImg=av?`<img class="card" src="arte/${rivC.id}.jpg" alt="${esc(rivC.nombre)}">`:`<div class="back">?</div>`;
+  }
 
   let ultimo='';
   if(room.last){
     const L=room.last, cA=BY[L.cA], cB=BY[L.cB];
     const nomA=nombreDe('A'), nomB=nombreDe('B');
     const ganador=L.win==='A'?nomA:nomB;
-    const txt=L.win==='empate'?'Empate: se descartan las dos cartas':('Gana la ronda '+esc(ganador)+' y se queda su carta');
+    const txt=L.win==='empate'?'Empate: cada uno se queda con su carta':('Gana la ronda '+esc(ganador)+' y se queda su carta');
     let cuerpo;
     if(L.modo==='original'){
       cuerpo=`Atributo: ${esc(ATTRL[L.attr])}<br>${esc(nomA)}: ${L.vA} · ${esc(nomB)}: ${L.vB}`;
@@ -309,33 +339,81 @@ function renderPlay(){
 
   app.innerHTML=`<div class="small">Sala ${esc(code)} · ${modo==='avanzada'?'Avanzada':modo==='simple'?'Simple':'Original'} · Tus cartas: ${room.decks[ro].length} · ${esc(nombreDe(riv))}: ${room.decks[riv].length}</div>
   ${turnoTxt}
-  ${ultimo}
-  <div class="grid">
-    <div><div class="small">Tu carta</div><img class="card" src="cartas/${myC.id}.jpg" alt="${esc(myC.nombre)}"></div>
-    <div><div class="small">Carta de ${esc(nombreDe(riv))}</div>${rivImg}</div>
+  <div class="top">
+    <div class="resumen">${ultimo}</div>
+    <div class="mini-rival"><div class="small">${esc(nombreDe(riv))}</div>${rivImg}</div>
   </div>
   <div class="box small">${esc(estado)}</div>
-  <div class="grid">${botones}</div>`;
+  <img class="mi" src="arte/${myC.id}.jpg" alt="${esc(myC.nombre)}">
+  <div class="attrs">${botones}</div>`;
 }
 
 // Frases según cómo quedó el equipo ganador
+// Las frases se arman con partes: introducción + carta destacada + punto débil + cierre.
+// Cada parte tiene varias opciones, así que salen muchas combinaciones distintas.
+const ADJ={fuerza:'fuerte',poderes:'poderoso',agilidad:'ágil',resistencia:'resistente',inteligencia:'inteligente',combate:'diestro en combate'};
+const NOMBRE={fuerza:'la fuerza',poderes:'los poderes',agilidad:'la agilidad',resistencia:'la resistencia',inteligencia:'la inteligencia',combate:'las técnicas de combate'};
+const MUCHO={fuerza:'mucha fuerza',poderes:'mucho poder',agilidad:'mucha agilidad',resistencia:'mucha resistencia',inteligencia:'mucha inteligencia',combate:'mucha técnica de combate'};
+const SIN={fuerza:'fuerza',poderes:'poder',agilidad:'agilidad',resistencia:'resistencia',inteligencia:'inteligencia',combate:'técnica de combate'};
+const PAREJO=[
+  'Un gran equipo con un buen balance entre {a}, {b} y {c}',
+  'Un equipo muy parejo, sin puntos débiles',
+  'Un conjunto completo, fuerte en todo',
+  'Un equipo equilibrado como pocos',
+  'Un grupo parejo, con {mucho1} como punto fuerte',
+  'Un equipo sólido en todas sus líneas, destacado en {nom1}'
+];
+const DESEQ=[
+  'Un equipo extraordinariamente {adj1} y {adj2}',
+  'Un grupo muy {adj1}, que además se destaca por ser {adj2}',
+  'Un equipo que parece hecho para {nom1} y {nom2}',
+  'Un equipo {adj1} hasta la médula, con {mucho1}',
+  'Un grupo de élite, {adj1} y {adj2}',
+  'Un equipo de especialistas en {nom1}',
+  'Un equipo que vive para {nom1}, con {mucho2} de respaldo',
+  'Un equipo formidable, con {mucho1} y {adj2} de sobra'
+];
+const DEBIL=[
+  'pero le falta {sin}',
+  'aunque flojea en {nom}',
+  'con un punto débil en {nom}',
+  'aunque no es su fuerte {nom}',
+  'y todavía le falta algo de {sin}'
+];
+const CIERRES=[
+  'Imbatible.','Invencible.','Temible.','Difícil de vencer.',
+  'Ni los mejores rivales les ganan fácil.','Una amenaza para cualquier rival.',
+  'Un equipo que nadie quiere enfrentar.','Muy peligroso en la mesa.',
+  'Un equipo que deja huella.','Pura potencia.',
+  'Hay que tener cuidado con ellos.','Un equipo para temer.'
+];
+function elegir(lista){return lista[Math.floor(Math.random()*lista.length)];}
+function rellenar(plantilla,vars){return plantilla.replace(/\{(\w+)\}/g,(_,k)=>vars[k]);}
+function mayuscula(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
 function frasesEquipo(cartas){
   const avg={};
   ATTR.forEach(([k])=>{ avg[k]=cartas.reduce((s,c)=>s+c.valores[k],0)/cartas.length; });
   const orden=ATTR.map(([k])=>k).sort((a,b)=>avg[b]-avg[a]);
-  const t1=ATTRN[orden[0]], t2=ATTRN[orden[1]], t3=ATTRN[orden[2]], bajo=ATTRN[orden[5]];
-  const max=avg[orden[0]], min=avg[orden[5]];
-  const equilibrado=(max-min)/max<0.25;
-  const variantes = equilibrado ? [
-    `Un gran equipo con un buen balance entre ${t1}, ${t2} y ${t3}. ¡Imbatible!`,
-    `Equilibrio perfecto: no tiene puntos débiles y se destaca en ${t1}.`,
-    `Un equipo completo, parejo en todo, con ${t1} y ${t2} como puntos fuertes.`
-  ] : [
-    `Un equipo de ataque: ${t1} y ${t2} por encima de todo.`,
-    `Imparable en ${t1}, aunque le falta ${bajo}.`,
-    `Especialistas en ${t1}: el que se les cruce, lo va a sentir.`
-  ];
-  return variantes[Math.floor(Math.random()*variantes.length)];
+  const t1=orden[0], t2=orden[1], t3=orden[2], bajo=orden[5];
+  const equilibrado=(avg[t1]-avg[bajo])/avg[t1]<0.25;
+  const vars={
+    a:NOMBRE[t1], b:NOMBRE[t2], c:NOMBRE[t3],
+    nom1:NOMBRE[t1], nom2:NOMBRE[t2], nom:NOMBRE[bajo],
+    adj1:ADJ[t1], adj2:ADJ[t2],
+    mucho1:MUCHO[t1], mucho2:MUCHO[t2],
+    sin:SIN[bajo]
+  };
+  const intro=rellenar(elegir(equilibrado?PAREJO:DESEQ),vars);
+
+  // Carta destacada: si alguien tiene un valor muy alto en un atributo
+  let mejor=null;
+  cartas.forEach(c=>ATTR.forEach(([k])=>{ if(!mejor||c.valores[k]>mejor.v) mejor={v:c.valores[k],carta:c,k}; }));
+  const destacada=mejor&&mejor.v>=800?` Con un integrante letal en ${NOMBRE[mejor.k]}.`:'';
+
+  let texto=intro+'.'+destacada;
+  if(!equilibrado&&!destacada) texto+=' '+mayuscula(rellenar(elegir(DEBIL),vars))+'.';
+  return texto+' '+elegir(CIERRES);
 }
 
 function bloqueEquipo(nombre, cartas){
