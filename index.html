@@ -430,7 +430,7 @@ function frasesEquipo(cartas){
   // Carta destacada: si alguien tiene un valor muy alto en un atributo
   let mejor=null;
   cartas.forEach(c=>ATTR.forEach(([k])=>{ if(!mejor||c.valores[k]>mejor.v) mejor={v:c.valores[k],carta:c,k}; }));
-  const destacada=mejor&&mejor.v>=800?` Con un integrante letal en ${NOMBRE[mejor.k]}.`:'';
+  const destacada=mejor&&mejor.v>=800?` Con ${mejor.carta.nombre}, letal en ${NOMBRE[mejor.k]}.`:'';
 
   let texto=intro+'.'+destacada;
   if(!equilibrado&&!destacada) texto+=' '+mayuscula(rellenar(elegir(DEBIL),vars))+'.';
