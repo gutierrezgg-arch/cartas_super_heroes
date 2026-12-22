@@ -102,8 +102,10 @@ function loginScreen(){
   <button id="login">Entrar con Google</button>`;
 }
 
+let listo=false;   // se activa cuando terminan de cargar las imágenes
 auth.onAuthStateChanged(u=>{
   user=u;
+  if(!listo) return;
   if(!u){ loginScreen(); return; }
   if(!room) home();
 });
@@ -444,10 +446,57 @@ function renderOver(){
 }
 
 // ---------- Arranque ----------
+// Carga una imagen y la vuelve a pedir si falla, hasta tres intentos
+function cargarConReintento(src,intentos){
+  return new Promise((resolver,rechazar)=>{
+    let n=0;
+    const intento=()=>{
+      n++;
+      const img=new Image();
+      let timer=null;
+      const fallar=()=>{
+        clearTimeout(timer);
+        if(n<intentos) setTimeout(intento,800);
+        else rechazar(new Error(src));
+      };
+      timer=setTimeout(fallar,15000);
+      img.onload=()=>{ clearTimeout(timer); resolver(); };
+      img.onerror=fallar;
+      img.src=src+(n>1?'?r='+n:'');
+    };
+    intento();
+  });
+}
+
+// Precarga todas las imágenes antes de mostrar el juego
+async function precargar(){
+  const srcs=[...CARDS.map(c=>`cartas/${c.id}.jpg`), ...CARDS.map(c=>`arte/${c.id}.jpg`)];
+  app.innerHTML=`<h1>Cargando imágenes…</h1><div class="box"><div id="prog">0 / ${srcs.length}</div></div>`;
+  let hechas=0; const fallos=[];
+  await Promise.all(srcs.map(async src=>{
+    try{ await cargarConReintento(src,3); }
+    catch(e){ fallos.push(src); }
+    hechas++;
+    const p=document.getElementById('prog');
+    if(p) p.textContent=hechas+' / '+srcs.length;
+  }));
+  if(fallos.length){
+    app.innerHTML=`<h1>No se pudieron cargar algunas imágenes</h1>
+    <div class="box small">Faltan ${fallos.length} imágenes. Revisa la conexión y vuelve a intentar.</div>
+    <button id="reintentar">Reintentar</button>`;
+    document.getElementById('reintentar').onclick=()=>run(init);
+    return false;
+  }
+  return true;
+}
+
 async function init(){
   CARDS=await (await fetch('personajes.json')).json();
   CARDS.forEach(c=>BY[c.id]=c);
-  loginScreen();
+  const ok=await precargar();
+  if(!ok) return;
+  listo=true;
+  if(user) home(); else loginScreen();
 }
 init();
 </script>
